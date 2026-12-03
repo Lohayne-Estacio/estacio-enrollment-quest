@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import axCss from "@/app/app.css?url";
 import { Msg } from "@/components/app/AuthShell";
+import { Avatar } from "@/components/app/Avatar";
 import { Restrito, TopoPainel } from "@/components/app/Restrito";
 import type { AppRole } from "@/lib/database.types";
 import {
@@ -19,6 +20,7 @@ import {
 } from "@/lib/equipe";
 import { listarNucleos } from "@/lib/nucleos";
 import { supabase } from "@/lib/supabase";
+import { AVATAR_BUCKET } from "@/lib/supabase-config";
 
 export const Route = createFileRoute("/equipe")({
   head: () => ({
@@ -99,9 +101,8 @@ function Equipe({
       const alvo = filtro ? [filtro] : meusNucleos;
       const { data: perfis, error: e1 } = await supabase
         .from("profiles")
-        .select("id, nome, email, nucleo")
+        .select("id, nome, email, nucleo, avatar_emoji, foto_path")
         .in("nucleo", alvo)
-        .neq("id", uid)
         .order("nome");
       if (e1) {
         if (vivo) {
@@ -120,6 +121,16 @@ function Equipe({
             .eq("mes", mes)
             .in("user_id", ids)
         : { data: [], error: null };
+      // Fotos: o bucket é privado e cada um só lê a própria; as demais ficam nas iniciais.
+      const comFoto = (perfis ?? []).filter((p) => p.avatar_emoji === "foto" && p.foto_path);
+      const urls = new Map<string, string>();
+      if (comFoto.length) {
+        const { data: assinadas } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrls(
+          comFoto.map((p) => p.foto_path!),
+          60 * 60,
+        );
+        (assinadas ?? []).forEach((a) => a.path && a.signedUrl && urls.set(a.path, a.signedUrl));
+      }
       if (!vivo) return;
       if (res.error) setErro("Não foi possível carregar os resumos do mês.");
       const porId = new Map((res.data ?? []).map((r) => [r.user_id, r]));
@@ -129,6 +140,9 @@ function Equipe({
           nome: p.nome || p.email,
           email: p.email,
           nucleo: p.nucleo ?? "",
+          avatar: p.avatar_emoji,
+          foto: p.foto_path ? (urls.get(p.foto_path) ?? null) : null,
+          eu: p.id === uid,
           r: porId.get(p.id) ?? null,
         })),
       );
@@ -280,10 +294,16 @@ function Equipe({
                     </tr>
                   ) : (
                     vis.map((l) => (
-                      <tr key={l.id}>
+                      <tr key={l.id} className={l.eu ? "eu" : undefined}>
                         <td className="l name">
-                          {l.nome}
-                          <small>{l.email}</small>
+                          <div className="ax-quem">
+                            <Avatar emoji={l.avatar ?? null} nome={l.nome} foto={l.foto} />
+                            <div>
+                              {l.nome}
+                              {l.eu ? " (você)" : ""}
+                              <small>{l.email}</small>
+                            </div>
+                          </div>
                         </td>
                         <td className="l">{l.nucleo}</td>
                         {l.r ? (

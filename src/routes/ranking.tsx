@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import axCss from "@/app/app.css?url";
 import { Msg } from "@/components/app/AuthShell";
+import { AvatarConteudo } from "@/components/app/Avatar";
 import { Restrito, TopoPainel } from "@/components/app/Restrito";
 import type { AppRole, LinhaRanking } from "@/lib/database.types";
 import { nivel, nomeMes, ultimosMeses } from "@/lib/equipe";
@@ -25,20 +26,6 @@ export const Route = createFileRoute("/ranking")({
 });
 
 const MEDALHA = ["🥇", "🥈", "🥉"];
-
-/** Avatar do ranking: emoji escolhido ou iniciais (a foto fica privada no bucket). */
-function avatar(l: LinhaRanking) {
-  const e = l.avatar_emoji;
-  if (e && e !== "ini" && e !== "foto") return e;
-  const ini = l.nome
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-  return ini || "🦫";
-}
 
 function Ranking({
   uid,
@@ -168,8 +155,9 @@ function Ranking({
                     <span className="pos" aria-label={`${l.posicao}º lugar`}>
                       {MEDALHA[l.posicao - 1] ?? `${l.posicao}º`}
                     </span>
+                    {/* Emoji, capivara ou iniciais (a foto fica privada no bucket). */}
                     <span className="av" aria-hidden>
-                      {avatar(l)}
+                      <AvatarConteudo emoji={l.avatar_emoji} nome={l.nome} />
                     </span>
                     <div className="who">
                       <b>

@@ -7,6 +7,12 @@ export type LinhaEquipe = {
   nome: string;
   email: string;
   nucleo: string;
+  /** Emoji, id de capivara, "ini" ou "foto" (profiles.avatar_emoji). */
+  avatar?: string | null;
+  /** URL assinada da foto, quando dá para ler (a foto é privada de cada um). */
+  foto?: string | null;
+  /** A linha é de quem está vendo o painel. */
+  eu?: boolean;
   r: Pick<
     SimuladorResumo,
     | "meta_grad"

@@ -6,9 +6,9 @@ import { AuthShell, Carregando, Msg } from "@/components/app/AuthShell";
 import { sair, temPapel, useSessao } from "@/lib/auth";
 import simCss from "@/simulador/simulador.css?url";
 import capgoCss from "@/simulador/capgo.css?url";
-import { SIMULADOR_MARKUP } from "@/simulador/markup";
 import { carregarSimulador, limparCacheLocal, mesAtual, type Carga } from "@/simulador/cloud";
 import { ModoBar } from "@/components/app/ModoBar";
+import { SimuladorHost } from "@/components/app/SimuladorHost";
 import { lerModo, type Modo } from "@/simulador/modo";
 import {
   carregarSimulacao,
@@ -227,7 +227,7 @@ function Index() {
         antesDeSair={() => carga.store.flush()}
         toast={(t) => toastRef.current?.(t)}
       />
-      <div ref={root} dangerouslySetInnerHTML={{ __html: SIMULADOR_MARKUP }} />
+      <SimuladorHost hostRef={root} />
     </>
   );
 }

@@ -2,6 +2,7 @@
 /* Lógica do arquivo original Simulador_do_consultor_modo_game_4.html, sem alterações de regra.
  * As constantes de cálculo e as contas do painel "Meu GO" do Cap!GO ficam em ./rules.ts, cobertas por testes. */
 import { P_MES, P_CICLO, NUC_BONUS, NUC_BONUS1, TH, VAL, LV, FAIXA, band, nucB, comm, PB, PL, proximaFaixa, prioridades } from "./rules";
+import { CAPIVARAS, IDS_CAPIVARA, ehCapivara, capivaraImg } from "./capivaras";
 
 /* `store`: adaptador de persistência (./persistence.ts), mesma API do `ls` original + del/flush.
  * Sem store, o engine usa o localStorage como no arquivo original. */
@@ -406,11 +407,11 @@ const KEY='simulador-consultor-meta-v3';
 function save(){try{const o={};document.querySelectorAll('input[id]:not([type=range]):not([type=file]):not(#sal):not([id^=ob]):not(#apNote),select[id]').forEach(e=>{o[e.id]=e.value});ls.set(KEY,JSON.stringify(o))}catch(e){}}
 function restore(){try{const raw=ls.get(KEY);if(!raw)return;const o=JSON.parse(raw);Object.keys(o).forEach(id=>{const e=$(id);if(e&&e.type!=='file'){try{e.value=o[id]}catch(x){}}})}catch(e){}}
 /* Avatar */
-const AVS=['ini','🦫','🦈','🐯','🦁','🐆','🐺','🦊','🦅','🐬','🐳','🐙','🐻','🐼','🐨','🦉','🐧','🦒','🐘','🐎','🦖','🐲','🐝','🦄','🦋','🐸','🌸','🌻','🌟','⚡','🔥','💎','👑','🚀','🎯'];
+const AVS=['ini','🦫',...IDS_CAPIVARA,'🦈','🐯','🦁','🐆','🐺','🦊','🦅','🐬','🐳','🐙','🐻','🐼','🐨','🦉','🐧','🦒','🐘','🐎','🦖','🐲','🐝','🦄','🦋','🐸','🌸','🌻','🌟','⚡','🔥','💎','👑','🚀','🎯'];
 function getFoto(){return ls.get('sim-avatar')==='foto'?ls.get('sim-foto'):null}
 function paintAv(ini){const avs=ls.get('sim-avatar')||'ini',ft=getFoto(),av=$('av'),hb=$('hbAv');
   if(ft){av.textContent='';av.style.backgroundImage=`url(${ft})`;av.classList.add('photo');av.classList.remove('ini');hb.style.backgroundImage=`url(${ft})`;hb.hidden=false;return}
-  av.style.backgroundImage='';av.classList.remove('photo');hb.hidden=true;const useIni=avs==='ini'||avs==='foto';av.textContent=useIni?(ini||'🦫'):avs;av.classList.toggle('ini',useIni&&!!ini)}
+  av.style.backgroundImage='';av.classList.remove('photo');hb.hidden=true;const useIni=avs==='ini'||avs==='foto';if(!useIni&&ehCapivara(avs))av.innerHTML=capivaraImg(avs);else av.textContent=useIni?(ini||'🦫'):avs;av.classList.toggle('ini',useIni&&!!ini)}
 $('avPhotoBtn').addEventListener('click',e=>{e.stopPropagation();$('avFile').click()});
 $('avPhotoRm').addEventListener('click',e=>{e.stopPropagation();ls.del('sim-foto');ls.set('sim-avatar','ini');$('avpick').hidden=true;document.querySelector('.hero').classList.remove('pick');calc()});
 $('avFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();
@@ -420,7 +421,7 @@ $('avFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files
     ls.set('sim-avatar','foto');$('avpick').hidden=true;document.querySelector('.hero').classList.remove('pick');calc();blip();toast('📸 Foto de jogador atualizada!')};
     img.onerror=()=>toast('Não foi possível abrir essa imagem.');img.src=rd.result};rd.readAsDataURL(f);e.target.value=''});
 function drawAv(){$('avPhotoRm').hidden=!ls.get('sim-foto');const cur=ls.get('sim-avatar')||'ini',nm=$('nome').value.trim(),ini=nm?nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase():'Aa';
-  $('avgrid').innerHTML=AVS.map(a=>`<button type='button' data-a='${a}' class='${a===cur?'sel':''}${a==='ini'?' ini':''}' aria-label='${a==='ini'?'Iniciais':a}'>${a==='ini'?ini:a}</button>`).join('')}
+  $('avgrid').innerHTML=AVS.map(a=>`<button type='button' data-a='${a}' class='${a===cur?'sel':''}${a==='ini'?' ini':''}' aria-label='${a==='ini'?'Iniciais':ehCapivara(a)?CAPIVARAS[a].nome:a}'>${a==='ini'?ini:ehCapivara(a)?capivaraImg(a):a}</button>`).join('')}
 $('av').addEventListener('click',e=>{e.stopPropagation();const p=$('avpick');p.hidden=!p.hidden;document.querySelector('.hero').classList.toggle('pick',!p.hidden);if(!p.hidden)drawAv()});
 $('avgrid').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;e.stopPropagation();ls.set('sim-avatar',bt.dataset.a);$('avpick').hidden=true;document.querySelector('.hero').classList.remove('pick');calc();blip()});
 document.addEventListener('click',e=>{if(!e.target.closest('.avwrap')){$('avpick').hidden=true;document.querySelector('.hero').classList.remove('pick')}});
