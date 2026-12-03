@@ -452,35 +452,73 @@ applyUrl();
 /* ===== Primeiros passos + tutorial ===== */
 let stPrev=null;
 function renderStart(){const nm=$('nome').value.trim(),nu=$('nucSel').value,tmv=[0,1,2,3,7,8].reduce((a,i)=>a+v('m'+i),0),trv=[0,1,2,3,7,8].reduce((a,i)=>a+v('r'+i),0);
-  const S4=[['1','Seu nome','Toque no nome do jogador',!!nm,'nome'],['2','Seu núcleo','Escolha no topo',!!nu,'nuc'],['3','Sua meta','Números do Power BI',tmv>0,'meta'],['4','Primeiro +1','Registre uma matrícula',trv>0,'jogar']];
+  const S4=[['1','Seu nome','Abra a aba Jogador no topo',!!nm,'nome'],['2','Seu núcleo','Na aba Jogador, no topo',!!nu,'nuc'],['3','Sua meta','Números do Power BI',tmv>0,'meta'],['4','Primeiro +1','Registre uma matrícula',trv>0,'jogar']];
   const done=S4.filter(x=>x[3]).length,first=S4.findIndex(x=>!x[3]);
   $('stCnt').textContent=done+'/4';
   $('stSteps').innerHTML=S4.map((x,i)=>`<button type='button' class='st4 ${x[3]?'done':i===first?'now':''}' data-go='${x[4]}'><span class='n'>${x[3]?'✓':x[0]}</span><span><b>${x[1]}</b><small>${x[3]?'Feito!':x[2]}</small></span></button>`).join('');
   $('startCard').hidden=done===4;
   if(stPrev!==null&&stPrev<4&&done===4){toast('🚀 Primeiros passos concluídos! Agora é jogar.');rain(30)}stPrev=done}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;
-  if(k==='nome'){scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('nome').focus(),350)}
-  else if(k==='nuc'){scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('nucSel').focus(),350)}
+  if(k==='nome'){hdrSet(true);setTimeout(()=>$('nome').focus(),350)}
+  else if(k==='nuc'){hdrSet(true);setTimeout(()=>$('nucSel').focus(),350)}
   else if(k==='meta'){$('fill').open=true;$('numeros').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('m0').focus(),500)}
   else $('paineis').scrollIntoView({behavior:'smooth'})});
 const _calc0=calc;calc=function(){_calc0();try{renderStart()}catch(e){}};
+/* Card do jogador: gaveta escondida no topo, aberta pela aba (toque ou clique). A aba pode ser arrastada para os lados. */
+const hdr=$('hdr'),hdrTab=$('hdrTab');
+function hdrSet(o){hdr.classList.toggle('open',o);hdrTab.setAttribute('aria-expanded',String(o));$('hdrBk').hidden=!o;
+  if(!o){$('avpick').hidden=true;document.querySelector('.hero').classList.remove('pick')}}
+function hdrX(f){f=Math.min(1,Math.max(0,f));hdr.style.setProperty('--tx',String(f));return f}
+hdrX(+(ls.get('sim-tabx')??.5)||.5);
+(()=>{let x0=0,f0=.5,drag=false,id=null;
+  hdrTab.addEventListener('pointerdown',e=>{if(e.button)return;id=e.pointerId;x0=e.clientX;f0=+(getComputedStyle(hdr).getPropertyValue('--tx')||.5);drag=false;try{hdrTab.setPointerCapture(id)}catch(x){}});
+  hdrTab.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0;
+    if(!drag&&Math.abs(dx)>6){drag=true;hdrTab.classList.add('drag')}
+    if(drag){const r=hdr.getBoundingClientRect(),w=Math.max(1,r.width-hdrTab.offsetWidth);hdrX(f0+dx/w)}});
+  const end=e=>{if(e.pointerId!==id)return;id=null;hdrTab.classList.remove('drag');
+    if(drag){ls.set('sim-tabx',getComputedStyle(hdr).getPropertyValue('--tx').trim())}};
+  hdrTab.addEventListener('pointerup',end);hdrTab.addEventListener('pointercancel',end);
+  hdrTab.addEventListener('click',e=>{if(drag){e.preventDefault();drag=false;return}ac();hdrSet(!hdr.classList.contains('open'))})})();
+$('hdrBk').addEventListener('click',()=>{if(gdStep!==1)hdrSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hdr.classList.contains('open')&&gdStep!==1)hdrSet(false)});
+const hdrLbl=()=>{const n=$('nome').value.trim();$('hdrLbl').textContent='👤 '+(n?n.split(' ')[0]:'Jogador')};
+$('nome').addEventListener('input',hdrLbl);hdrLbl();
+
+/* Preenchimento guiado, depois do tutorial: 1) nome e núcleo, 2) metas; ao final, leva para Jogar. */
+let gdStep=0;
+const gdHl=on=>{const els=[document.querySelector('.player'),document.querySelector('.nucpick'),...['tm','tp','nm'].map(id=>$(id).closest('.box'))];
+  els.forEach(el=>el&&el.classList.remove('gdhl'));
+  (on===1?els.slice(0,2):on===2?els.slice(2):[]).forEach(el=>el&&el.classList.add('gdhl'))};
+function gdShow(i){gdStep=i;gdHl(i);$('guide').hidden=!i;document.body.classList.toggle('guiding',!!i);if(!i)return;
+  $('gdK').textContent='PREENCHIMENTO · PASSO '+i+' DE 2';
+  if(i===1){$('gdT').textContent='👤 Seu nome e seu núcleo';$('gdP').textContent='Digite seu nome de jogador e escolha o seu núcleo no card aberto no topo.';$('gdN').textContent='Próximo: minhas metas →';
+    hdrSet(true);$('hdrIn').scrollTop=0;setTimeout(()=>{const f=!$('nome').value.trim()?'nome':!$('nucSel').value?'nucSel':null;if(f)$(f).focus()},450)}
+  else{$('gdT').textContent='🎯 Suas metas do mês';$('gdP').textContent='Preencha as metas de graduação, a meta de pós, o salário base e a meta do núcleo, com os números do Power BI.';$('gdN').textContent='🎮 Pronto, ir jogar';
+    hdrSet(false);$('fill').open=true;setTimeout(()=>{$('numeros').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('m0').focus({preventScroll:true}),500)},60)}}
+function gdEnd(){gdShow(0);$('paineis').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{levelUp('🎮','Bora jogar!',($('nome').value.trim().split(' ')[0]||'Jogador')+', cada +1 é dinheiro na tela');rain(40);levelSfx()},500)}
+$('gdN').addEventListener('click',()=>{ac();
+  if(gdStep===1){const n=!$('nome').value.trim(),u=!$('nucSel').value;
+    if(n||u){toast(n&&u?'✏️ Digite seu nome e escolha seu núcleo':n?'✏️ Digite seu nome de jogador':'🏢 Escolha o seu núcleo');$(n?'nome':'nucSel').focus();return}
+    blip();calc();save();gdShow(2)}
+  else{if(![0,1,2,3,7,8].some(i=>v('m'+i)>0)){toast('🎯 Preencha pelo menos uma meta de graduação');$('m0').focus();return}
+    blip();calc();save();gdEnd()}});
+$('gdX').addEventListener('click',()=>{gdShow(0);hdrSet(false)});
+
+/* Tutorial "Como jogar": só instruções. Ao concluir, segue para o preenchimento guiado. */
 let obStep=0;
 function obShow(i){obStep=i;document.querySelectorAll('#obModal .obs').forEach(el=>el.hidden=+el.dataset.s!==i);
   $('obDots').innerHTML=[0,1,2,3].map(k=>`<i class='${k<=i?'on':''}'></i>`).join('');
-  $('obBack').style.visibility=i?'visible':'hidden';$('obNext').textContent=i===3?'🎮 Começar a jogar':'Próximo →';
-  if(i===3)$('obNm').textContent=($('obNome').value.trim()||$('nome').value.trim()||'jogador').split(' ')[0]}
-function obOpen(){$('obNome').value=$('nome').value;$('obNuc').value=$('nucSel').value;[0,1,2,3].forEach(i=>{const x=v('m'+i);$('obM'+i).value=x||''});obShow(0);$('obModal').hidden=false}
-function obApply(){const set=(id,val)=>{const el=$(id);if(el.value!==String(val)){el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}))}};
-  set('nome',$('obNome').value.trim());set('nucSel',$('obNuc').value);[0,1,2,3].forEach(i=>{const x=$('obM'+i).value;if(x!=='')set('m'+i,Math.max(0,+x))})}
-function obClose(fin){obApply();$('obModal').hidden=true;ls.set('sim-onb','1');calc();save();
-  if(fin){$('paineis').scrollIntoView({behavior:'smooth'});setTimeout(()=>{levelUp('🎮','Bora jogar!',($('nome').value.trim().split(' ')[0]||'Jogador')+', cada +1 é dinheiro na tela');rain(40);levelSfx()},500)}}
+  $('obBack').style.visibility=i?'visible':'hidden';$('obNext').textContent=i===3?'✏️ Preencher meus dados':'Próximo →';
+  if(i===3)$('obNm').textContent=($('nome').value.trim()||'jogador').split(' ')[0]}
+function obOpen(){gdShow(0);obShow(0);$('obModal').hidden=false}
+function obClose(fin){$('obModal').hidden=true;ls.set('sim-onb','1');calc();save();if(fin)gdShow(1)}
 $('obNext').addEventListener('click',()=>{ac();blip();if(obStep<3)obShow(obStep+1);else obClose(true)});
 $('obBack').addEventListener('click',()=>{if(obStep>0)obShow(obStep-1)});
 $('obSkip').addEventListener('click',()=>obClose(false));
 $('obDemo').addEventListener('click',e=>{ac();kaching();floatTxt('+R$ 80,00',e.target.getBoundingClientRect())});
-$('howto').addEventListener('click',()=>{ac();obOpen()});
-document.addEventListener('click',e=>{if(e.target.closest('#lvCta,#goCta')){ac();obOpen();obShow(1)}});
-['obNome','obNuc','obM0','obM1','obM2','obM3'].forEach(id=>$(id).addEventListener('input',ev=>ev.stopPropagation()));
+$('howto').addEventListener('click',()=>{ac();hdrSet(false);obOpen()});
+document.addEventListener('click',e=>{if(e.target.closest('#lvCta,#goCta')){ac();gdShow(2)}});
 renderStart();
 if(!ls.get('sim-onb'))setTimeout(obOpen,400);
 if([0,1,2,3,7,8].some(i=>v('m'+i)>0))$('fill').open=false;
