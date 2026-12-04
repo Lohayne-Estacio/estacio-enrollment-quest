@@ -72,7 +72,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const NUC_SELECTS = ["nucSel", "obNuc"];
+const NUC_SELECTS = ["nucSel"];
 const MSG_TRAVADO = "Núcleo da sua conta. Para trocar, fale com um admin.";
 
 function travarNucleo() {

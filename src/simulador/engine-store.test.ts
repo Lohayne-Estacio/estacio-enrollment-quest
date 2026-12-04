@@ -61,7 +61,7 @@ function montar(dados: Dados, nucleo: string | null = "SP Interior") {
     cacheKey: "c",
   });
   document.body.innerHTML = `<div>${SIMULADOR_MARKUP}</div>`;
-  for (const id of ["nucSel", "obNuc"]) {
+  for (const id of ["nucSel"]) {
     const s = document.getElementById(id) as HTMLSelectElement;
     ["SP Interior", "Curitiba", "BH - Central"].forEach((n) => s.add(new Option(n, n)));
     s.disabled = store.nucleoTravado(); // como em routes/index.tsx
