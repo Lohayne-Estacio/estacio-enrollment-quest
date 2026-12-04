@@ -111,6 +111,15 @@ box-shadow:0 8px 18px -8px rgba(15,17,35,.6);cursor:grab;touch-action:none;user-
 .hdr.open .hdr-ar{transform:rotate(180deg)}
 .hdr-bk{position:fixed;inset:0;z-index:57;background:rgba(15,17,35,.35)}
 .hdr-bk[hidden]{display:none}
+/* Computador, ao rolar: só a barra fixa fica no topo e o nome nela abre o card (classe posta pelo engine) */
+.sticky{transition:top .25s ease}
+.hdr-tab{transition:opacity .2s ease,visibility .2s}
+body.hudtop .sticky{top:0}
+body.hudtop .hdr:not(.open) .hdr-tab{opacity:0;visibility:hidden}
+body.hudtop .hud :is(.hb-emb,.hb-av,.hb-x){cursor:pointer}
+body.hudtop .hb-name::after{content:" ▾";color:var(--gold)}
+body.hudtop .hb-x:hover .hb-name{text-decoration:underline;text-underline-offset:3px}
+body.hudtop .hb-x:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
 
 /* Preenchimento guiado (depois do tutorial) */
 .guide{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:66;width:min(440px,calc(100vw - 24px));

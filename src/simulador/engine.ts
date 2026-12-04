@@ -486,6 +486,17 @@ $('hdrBk').addEventListener('click',()=>{if(gdStep!==1)hdrSet(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hdr.classList.contains('open')&&gdStep!==1)hdrSet(false)});
 const hdrLbl=()=>{const n=$('nome').value.trim();$('hdrLbl').textContent='👤 '+(n?n.split(' ')[0]:'Jogador')};
 $('nome').addEventListener('input',hdrLbl);hdrLbl();
+/* No computador, com a barra fixa já no topo, a aba some (repetia o nome) e o nome na barra passa a abrir o card. */
+const hud=document.querySelector('.hud'),hbX=hud.querySelector('.hb-x');
+function hudTop(){const on=matchMedia('(min-width:601px)').matches&&hud.parentElement.getBoundingClientRect().top<=31;
+  if(on===document.body.classList.contains('hudtop'))return;
+  document.body.classList.toggle('hudtop',on);
+  if(on){hbX.setAttribute('role','button');hbX.tabIndex=0;hbX.title='Abrir o card do jogador'}
+  else['role','tabindex','title'].forEach(a=>hbX.removeAttribute(a))}
+addEventListener('scroll',hudTop,{passive:true});addEventListener('resize',hudTop);hudTop();
+const hudOpen=()=>{ac();hdrSet(!hdr.classList.contains('open'))};
+hud.addEventListener('click',e=>{if(document.body.classList.contains('hudtop')&&e.target.closest('.hb-emb,.hb-av,.hb-x'))hudOpen()});
+hbX.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.body.classList.contains('hudtop')){e.preventDefault();hudOpen()}});
 
 /* Preenchimento guiado, depois do tutorial: 1) nome e núcleo, 2) metas; ao final, leva para Jogar. */
 let gdStep=0;
