@@ -477,7 +477,7 @@ hdrX(+(ls.get('sim-tabx')??.5)||.5);
   hdrTab.addEventListener('pointerdown',e=>{if(e.button)return;id=e.pointerId;x0=e.clientX;f0=+(getComputedStyle(hdr).getPropertyValue('--tx')||.5);drag=false;try{hdrTab.setPointerCapture(id)}catch(x){}});
   hdrTab.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0;
     if(!drag&&Math.abs(dx)>6){drag=true;hdrTab.classList.add('drag')}
-    if(drag){const r=hdr.getBoundingClientRect(),w=Math.max(1,r.width-hdrTab.offsetWidth);hdrX(f0+dx/w)}});
+    if(drag){const r=hdr.getBoundingClientRect(),w=Math.max(1,r.width-hdrTab.parentElement.offsetWidth);hdrX(f0+dx/w)}});
   const end=e=>{if(e.pointerId!==id)return;id=null;hdrTab.classList.remove('drag');
     if(drag){ls.set('sim-tabx',getComputedStyle(hdr).getPropertyValue('--tx').trim())}};
   hdrTab.addEventListener('pointerup',end);hdrTab.addEventListener('pointercancel',end);
@@ -486,17 +486,6 @@ $('hdrBk').addEventListener('click',()=>{if(gdStep!==1)hdrSet(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hdr.classList.contains('open')&&gdStep!==1)hdrSet(false)});
 const hdrLbl=()=>{const n=$('nome').value.trim();$('hdrLbl').textContent='👤 '+(n?n.split(' ')[0]:'Jogador')};
 $('nome').addEventListener('input',hdrLbl);hdrLbl();
-/* No computador, com a barra fixa já no topo, a aba some (repetia o nome) e o nome na barra passa a abrir o card. */
-const hud=document.querySelector('.hud'),hbX=hud.querySelector('.hb-x');
-function hudTop(){const on=matchMedia('(min-width:601px)').matches&&hud.parentElement.getBoundingClientRect().top<=31;
-  if(on===document.body.classList.contains('hudtop'))return;
-  document.body.classList.toggle('hudtop',on);
-  if(on){hbX.setAttribute('role','button');hbX.tabIndex=0;hbX.title='Abrir o card do jogador'}
-  else['role','tabindex','title'].forEach(a=>hbX.removeAttribute(a))}
-addEventListener('scroll',hudTop,{passive:true});addEventListener('resize',hudTop);hudTop();
-const hudOpen=()=>{ac();hdrSet(!hdr.classList.contains('open'))};
-hud.addEventListener('click',e=>{if(document.body.classList.contains('hudtop')&&e.target.closest('.hb-emb,.hb-av,.hb-x'))hudOpen()});
-hbX.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.body.classList.contains('hudtop')){e.preventDefault();hudOpen()}});
 
 /* Preenchimento guiado, depois do tutorial: 1) nome e núcleo, 2) metas; ao final, leva para Jogar. */
 let gdStep=0;

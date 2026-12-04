@@ -88,38 +88,36 @@ h2{font-size:15px}
 .gv{font-size:24px}}
 
 /* Card do jogador escondido no topo: abre pela aba; a aba pode ser arrastada para os lados (toque ou mouse) */
-html{scroll-padding-top:160px}
+html{scroll-padding-top:110px}
 .cgbar{margin-top:24px}
 /* Com login (barra da conta + Registro/Simulação acima do simulador): a aba fica numa faixa própria no topo */
-body:has(.ax-bar){padding-top:calc(36px + env(safe-area-inset-top,0px))}
+body:has(.ax-bar){padding-top:calc(42px + env(safe-area-inset-top,0px))}
 body:has(.ax-bar) .cgbar{margin-top:14px}
-.sticky{top:30px;margin-top:34px}
-.sticky::before{content:"";position:absolute;left:0;right:0;top:-30px;height:30px;background:var(--bg)}
+.sticky{top:36px;margin-top:34px}
+.sticky::before{content:"";position:absolute;left:0;right:0;top:-36px;height:36px;background:var(--bg)}
 .hdr{--tx:.5;position:fixed;top:0;left:50%;z-index:58;width:min(1164px,calc(100vw - 24px));transform:translate(-50%,-100%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
 .hdr.open{transform:translate(-50%,0)}
 .hdr-in{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;padding-top:calc(8px + env(safe-area-inset-top,0px));visibility:hidden;transition:visibility 0s .35s}
 .hdr.open .hdr-in{visibility:visible;transition:none}
 .hdr .hero{border-top-left-radius:0;border-top-right-radius:0;box-shadow:0 26px 50px -22px rgba(15,17,35,.65)}
-.hdr-tab{position:absolute;top:100%;left:calc(var(--tx) * 100%);transform:translateX(calc(var(--tx) * -100%));display:flex;align-items:center;gap:7px;max-width:70vw;
-border:0;border-radius:0 0 14px 14px;padding:5px 14px 7px;background:linear-gradient(140deg,var(--indigo),var(--navy2));color:#fff;font:800 13px/1.3 "Montserrat","Segoe UI",system-ui,sans-serif;
-box-shadow:0 8px 18px -8px rgba(15,17,35,.6);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.hdr-tabs{position:absolute;top:100%;left:calc(var(--tx) * 100%);transform:translateX(calc(var(--tx) * -100%));display:flex;align-items:stretch;height:36px;max-width:100%;overflow:hidden;
+border-radius:0 0 14px 14px;background:linear-gradient(140deg,var(--indigo),var(--navy2));box-shadow:0 8px 18px -8px rgba(15,17,35,.6)}
+.hdr-tab{display:flex;align-items:center;gap:8px;min-width:0;border:0;padding:0 12px 0 14px;background:none;color:#fff;font:800 13px/1.3 "Montserrat","Segoe UI",system-ui,sans-serif;
+cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.hdr-coin{display:flex;align-items:baseline;gap:6px;flex:none;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+.hdr-coin small{font-size:10px;letter-spacing:.6px;color:#b9bedd}
+.hdr-coin b{font-size:16px;display:inline-block}
+.hdr-tabs .hb-btn{width:40px;height:auto;border:0;border-left:1px solid rgba(255,255,255,.16);border-radius:0;font-size:15px}
+.hud[hidden]{display:none}
+@media (max-width:600px){.hdr-tab{gap:6px;padding:0 8px 0 10px}.hdr-coin{padding-left:8px}.hdr-coin small{display:none}.hdr-coin::after{content:"*";color:#b9bedd}.hdr-tabs .hb-btn{width:36px}}
 .hdr-tab #hdrLbl{overflow:hidden;text-overflow:ellipsis}
 .hdr-tab.drag{cursor:grabbing;background:var(--cyan);color:var(--indigo)}
-.hdr-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hdr-tab:focus-visible,.hdr-tabs .hb-btn:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .hdr-grip{width:4px;height:14px;flex:none;border-left:2px dotted rgba(255,255,255,.55);border-right:2px dotted rgba(255,255,255,.55);box-sizing:content-box;padding:0 1px}
 .hdr-ar{color:var(--gold);transition:transform .3s}
 .hdr.open .hdr-ar{transform:rotate(180deg)}
 .hdr-bk{position:fixed;inset:0;z-index:57;background:rgba(15,17,35,.35)}
 .hdr-bk[hidden]{display:none}
-/* Computador, ao rolar: só a barra fixa fica no topo e o nome nela abre o card (classe posta pelo engine) */
-.sticky{transition:top .25s ease}
-.hdr-tab{transition:opacity .2s ease,visibility .2s}
-body.hudtop .sticky{top:0}
-body.hudtop .hdr:not(.open) .hdr-tab{opacity:0;visibility:hidden}
-body.hudtop .hud :is(.hb-emb,.hb-av,.hb-x){cursor:pointer}
-body.hudtop .hb-name::after{content:" ▾";color:var(--gold)}
-body.hudtop .hb-x:hover .hb-name{text-decoration:underline;text-underline-offset:3px}
-body.hudtop .hb-x:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
 
 /* Preenchimento guiado (depois do tutorial) */
 .guide{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:66;width:min(440px,calc(100vw - 24px));
