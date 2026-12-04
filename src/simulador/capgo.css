@@ -86,3 +86,39 @@ h2 .cnt{border:0}
 h2{font-size:15px}
 .gogrid{grid-template-columns:minmax(0,1fr)}
 .gv{font-size:24px}}
+
+/* Card do jogador escondido no topo: abre pela aba; a aba pode ser arrastada para os lados (toque ou mouse) */
+html{scroll-padding-top:160px}
+.cgbar{margin-top:24px}
+.sticky{top:30px;margin-top:34px}
+.sticky::before{content:"";position:absolute;left:0;right:0;top:-30px;height:30px;background:var(--bg)}
+.hdr{--tx:.5;position:fixed;top:0;left:50%;z-index:58;width:min(1164px,calc(100vw - 24px));transform:translate(-50%,-100%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.hdr.open{transform:translate(-50%,0)}
+.hdr-in{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;padding-top:calc(8px + env(safe-area-inset-top,0px));visibility:hidden;transition:visibility 0s .35s}
+.hdr.open .hdr-in{visibility:visible;transition:none}
+.hdr .hero{border-top-left-radius:0;border-top-right-radius:0;box-shadow:0 26px 50px -22px rgba(15,17,35,.65)}
+.hdr-tab{position:absolute;top:100%;left:calc(var(--tx) * 100%);transform:translateX(calc(var(--tx) * -100%));display:flex;align-items:center;gap:7px;max-width:70vw;
+border:0;border-radius:0 0 14px 14px;padding:5px 14px 7px;background:linear-gradient(140deg,var(--indigo),var(--navy2));color:#fff;font:800 13px/1.3 "Montserrat","Segoe UI",system-ui,sans-serif;
+box-shadow:0 8px 18px -8px rgba(15,17,35,.6);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.hdr-tab #hdrLbl{overflow:hidden;text-overflow:ellipsis}
+.hdr-tab.drag{cursor:grabbing;background:var(--cyan);color:var(--indigo)}
+.hdr-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hdr-grip{width:4px;height:14px;flex:none;border-left:2px dotted rgba(255,255,255,.55);border-right:2px dotted rgba(255,255,255,.55);box-sizing:content-box;padding:0 1px}
+.hdr-ar{color:var(--gold);transition:transform .3s}
+.hdr.open .hdr-ar{transform:rotate(180deg)}
+.hdr-bk{position:fixed;inset:0;z-index:57;background:rgba(15,17,35,.35)}
+.hdr-bk[hidden]{display:none}
+
+/* Preenchimento guiado (depois do tutorial) */
+.guide{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:66;width:min(440px,calc(100vw - 24px));
+display:flex;flex-direction:column;gap:4px;background:#fff;border:2px solid var(--cyan);border-radius:18px;padding:10px 14px 12px;box-shadow:0 18px 40px -12px rgba(37,41,78,.5);animation:pop .35s ease}
+.guide[hidden]{display:none}
+.gdh{display:flex;justify-content:space-between;align-items:center}
+.gdh small{font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--cyd)}
+.guide>b{font:800 16px/1.25 "Montserrat","Segoe UI",system-ui,sans-serif;color:var(--indigo)}
+.guide p{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.guide .btnp{width:100%;flex:none}
+.gdhl{outline:3px solid var(--gold);outline-offset:3px;animation:needp 1.6s infinite}
+body.guiding{padding-bottom:210px}
+body.guiding .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+body.guiding .hdr-in{max-height:calc(100dvh - 210px)}
